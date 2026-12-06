@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Situación de Cáncer en Bolivia · 2016 - 2025</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z"/><path d="M12 8v8M8 12h8"/></svg>
+      </span>
+      <div class="brand-text">
+        <strong>Situación de Cáncer en Bolivia · 2016 - 2025</strong>
+        <span>PNLCC · Bolivia</span>
+      </div>
+      <button type="button" class="sidebar-close" id="sidebarClose" aria-label="Cerrar menú">✕</button>
+    </div>
+
+    <nav class="side-nav" id="sideNav">
+      <button class="side-link active" data-module="resumen">
+        <svg class="side-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        <span>Resumen nacional</span>
+      </button>
+      <button class="side-link" data-module="geografia">
+        <svg class="side-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-7.58 7-12.5A7 7 0 0 0 5 9.5C5 14.42 12 22 12 22Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+        <span>Distribución geográfica</span>
+      </button>
+      <button class="side-link" data-module="tipos">
+        <svg class="side-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 16l4-6 4 3 5-7"/></svg>
+        <span>Tipos de cáncer</span>
+      </button>
+      <button class="side-link" data-module="demografia">
+        <svg class="side-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/><circle cx="18" cy="8" r="2.3"/><path d="M22 21v-1.6a4 4 0 0 0-3-3.87"/></svg>
+        <span>Caracterización demográfica</span>
+      </button>
+      <button class="side-link" data-module="temporal">
+        <svg class="side-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M3 5v7h7"/><path d="M12 7v5l4 2"/></svg>
+        <span>Evolución temporal</span>
+      </button>
+      <button class="side-link" data-module="mortalidad">
+        <svg class="side-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/></svg>
+        <span>Mortalidad</span>
+      </button>
+      <button class="side-link" data-module="comparativo">
+        <svg class="side-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l3-4 3 2 5-7"/><circle cx="18" cy="6" r="1.2" fill="currentColor"/></svg>
+        <span>Análisis comparativo</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <p><strong>Fuente:</strong> Registro Nacional de Cáncer, PNLCC-MSyD. Consolidado de reportes de laboratorio y estudios histopatológico del Sistema Nacional de salud y CEMEUD Bolivia, 2016-2025.</p>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ===================== CONTENIDO ===================== -->
+  <div class="main-area">
+
+    <header class="topbar">
+      <button type="button" class="menu-btn" id="menuBtn" aria-label="Abrir menú">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <div class="topbar-title">
+        <h1 id="moduleTitle">Resumen epidemiológico nacional</h1>
+        <p id="moduleSubtitle">Panel ejecutivo · Gestiones 2016 – 2025</p>
+      </div>
+      <button type="button" id="themeToggle" class="theme-toggle" aria-label="Cambiar a modo oscuro">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+      </button>
+    </header>
+
+    <div class="filterbar">
+      <div class="filter-group">
+        <label>Período</label>
+        <div class="period-inputs">
+          <select id="yearFrom" class="filter-select"></select>
+          <span class="period-sep">–</span>
+          <select id="yearTo" class="filter-select"></select>
+        </div>
+      </div>
+
+      <span class="filter-divider"></span>
+
+      <div class="filter-group">
+        <label>Departamento</label>
+        <select id="deptSelect" class="filter-select"></select>
+      </div>
+
+      <span class="filter-divider"></span>
+
+      <div class="filter-group">
+        <label>Sexo</label>
+        <select id="sexoFilter" class="filter-select">
+          <option value="AMBOS">Ambos</option>
+          <option value="F">Femenino</option>
+          <option value="M">Masculino</option>
+        </select>
+      </div>
+
+      <span class="filter-divider"></span>
+
+      <div class="filter-group">
+        <label>Población</label>
+        <select id="grupoFilter" class="filter-select">
+          <option value="AMBOS">Niñez + Adultos</option>
+          <option value="NINEZ">Niñez y adolescencia</option>
+          <option value="ADULTOS">Adultos</option>
+        </select>
+      </div>
+
+      <span class="filter-divider"></span>
+
+      <div class="filterbar-actions">
+        <button class="btn-reset" id="resetFilters">
+          <svg class="reset-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+          <span>Restablecer</span>
+        </button>
+      </div>
+    </div>
+
+    <main id="mainContent">
+
+      <!-- ===================== 1. RESUMEN NACIONAL ===================== -->
+      <section id="mod-resumen" class="module active">
+        <p class="section-eyebrow">Indicadores del período seleccionado</p>
+        <div class="kpi-grid" id="kpiResumen"></div>
+
+        <div class="charts-grid">
+          <div class="chart-card wide">
+            <h3>Casos nuevos y fallecidos por año</h3>
+            <p class="chart-note">Niñez y adolescencia + adultos, según filtros aplicados.</p>
+            <div class="chart-wrap echart" id="chartTrendResumen"></div>
+          </div>
+          <div class="chart-card">
+            <h3>Participación por grupo poblacional</h3>
+            <div class="chart-wrap echart" id="chartShareResumen"></div>
+          </div>
+        </div>
+
+        <div class="insights-card">
+          <h3><span class="insights-icon">💡</span>Hallazgos clave</h3>
+          <ul id="insightsResumen"></ul>
+        </div>
+      </section>
+
+      <!-- ===================== 2. DISTRIBUCIÓN GEOGRÁFICA ===================== -->
+      <section id="mod-geografia" class="module">
+        <p class="section-eyebrow">Distribución territorial de casos nuevos</p>
+        <div class="kpi-grid" id="kpiGeografia"></div>
+
+        <div class="charts-grid">
+          <div class="chart-card wide">
+            <div class="map-card-head">
+              <h3>Ranking de departamentos</h3>
+              <div class="chip-toggle" id="geoMetricToggle">
+                <button type="button" class="chip active" data-metric="casos">Casos nuevos</button>
+                <button type="button" class="chip" data-metric="fallecidos">Fallecidos</button>
+              </div>
+            </div>
+            <p class="chart-note">Según filtros de período, sexo y población aplicados.</p>
+            <div class="chart-wrap echart" id="chartRankGeografia"></div>
+          </div>
+        </div>
+
+        <div class="insights-card">
+          <h3><span class="insights-icon">💡</span>Hallazgos clave</h3>
+          <ul id="insightsGeografia"></ul>
+        </div>
+      </section>
+
+      <!-- ===================== 3. TIPOS DE CÁNCER ===================== -->
+      <section id="mod-tipos" class="module">
+        <p class="section-eyebrow">Tipos de cáncer más frecuentes</p>
+        <div class="kpi-grid" id="kpiTipos"></div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3>Niñez y adolescencia — diagnósticos</h3>
+            <p class="chart-note">Casos nuevos del período seleccionado.</p>
+            <div class="chart-wrap echart" id="chartDiagNinez"></div>
+          </div>
+          <div class="chart-card">
+            <h3>Adultos — sitio primario</h3>
+            <p class="chart-note">Casos nuevos del período seleccionado.</p>
+            <div class="chart-wrap echart" id="chartSiteAdultos"></div>
+          </div>
+          <div class="chart-card wide">
+            <h3>Casos nuevos por subsector de salud</h3>
+            <div class="chart-wrap echart" id="chartSubsectorTipos"></div>
+          </div>
+        </div>
+
+        <div class="insights-card">
+          <h3><span class="insights-icon">💡</span>Hallazgos clave</h3>
+          <ul id="insightsTipos"></ul>
+        </div>
+      </section>
+
+      <!-- ===================== 4. CARACTERIZACIÓN DEMOGRÁFICA ===================== -->
+      <section id="mod-demografia" class="module">
+        <p class="section-eyebrow">Perfil por edad y sexo</p>
+        <p class="module-limit">Los datos de edad y sexo solo están consolidados para el período completo 2016–2025 (no por año ni departamento), por lo que estos gráficos no reaccionan a los filtros de período/departamento.</p>
+        <div class="kpi-grid" id="kpiDemografia"></div>
+
+        <div class="charts-grid">
+          <div class="chart-card wide">
+            <h3>Pirámide poblacional — Niñez y adolescencia</h3>
+            <div class="chart-wrap echart" id="chartPyramidNinez"></div>
+          </div>
+          <div class="chart-card wide">
+            <h3>Pirámide poblacional — Adultos</h3>
+            <div class="chart-wrap echart" id="chartPyramidAdultos"></div>
+          </div>
+        </div>
+
+        <div class="insights-card">
+          <h3><span class="insights-icon">💡</span>Hallazgos clave</h3>
+          <ul id="insightsDemografia"></ul>
+        </div>
+      </section>
+
+      <!-- ===================== 5. EVOLUCIÓN TEMPORAL ===================== -->
+      <section id="mod-temporal" class="module">
+        <p class="section-eyebrow">Tendencias multianuales</p>
+        <div class="kpi-grid" id="kpiTemporal"></div>
+
+        <div class="charts-grid">
+          <div class="chart-card wide">
+            <h3>Casos nuevos por año — niñez vs. adultos</h3>
+            <div class="chart-wrap echart" id="chartTrendCompare"></div>
+          </div>
+          <div class="chart-card">
+            <h3>Subsector de salud por año — niñez</h3>
+            <div class="chart-wrap echart" id="chartSubsectorNinezTemporal"></div>
+          </div>
+          <div class="chart-card">
+            <h3>Subsector de salud por año — adultos</h3>
+            <div class="chart-wrap echart" id="chartSubsectorAdultosTemporal"></div>
+          </div>
+        </div>
+
+        <div class="insights-card">
+          <h3><span class="insights-icon">💡</span>Hallazgos clave</h3>
+          <ul id="insightsTemporal"></ul>
+        </div>
+      </section>
+
+      <!-- ===================== 6. MORTALIDAD ===================== -->
+      <section id="mod-mortalidad" class="module">
+        <p class="section-eyebrow">Fallecidos y letalidad</p>
+        <div class="kpi-grid" id="kpiMortalidad"></div>
+
+        <div class="charts-grid">
+          <div class="chart-card wide">
+            <h3>Fallecidos por año</h3>
+            <p class="chart-note">Niñez y adolescencia vs. adultos, según filtros aplicados.</p>
+            <div class="chart-wrap echart" id="chartTrendMortalidad"></div>
+          </div>
+          <div class="chart-card">
+            <h3>Fallecidos por departamento</h3>
+            <div class="chart-wrap echart" id="chartRankMortalidad"></div>
+          </div>
+        </div>
+
+        <div class="insights-card">
+          <h3><span class="insights-icon">💡</span>Hallazgos clave</h3>
+          <ul id="insightsMortalidad"></ul>
+        </div>
+      </section>
+
+      <!-- ===================== 7. ANÁLISIS COMPARATIVO ===================== -->
+      <section id="mod-comparativo" class="module">
+        <p class="section-eyebrow">Incidencia vs. mortalidad (adultos)</p>
+        <p class="module-limit">La mortalidad por sitio primario no está desagregada por año en la fuente: se compara la incidencia del período filtrado contra la mortalidad acumulada 2016–2025.</p>
+        <div class="kpi-grid" id="kpiComparativo"></div>
+
+        <div class="charts-grid">
+          <div class="chart-card wide">
+            <h3>Incidencia vs. mortalidad por tipo de cáncer</h3>
+            <div class="chart-wrap echart" id="chartCompareMortalidad"></div>
+          </div>
+        </div>
+
+        <div class="insights-card">
+          <h3><span class="insights-icon">💡</span>Hallazgos clave</h3>
+          <ul id="insightsComparativo"></ul>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>
+      Fuente: Registro Nacional de Cáncer, PNLCC-MSyD. Consolidado de reportes de laboratorio y estudios histopatológico del Sistema Nacional de salud y CEMEUD Bolivia, 2016-2025
+    </footer>
+  </div>
+</div>
+
+<script src="vendor/echarts/echarts.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
