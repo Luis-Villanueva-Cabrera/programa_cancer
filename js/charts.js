@@ -95,7 +95,7 @@ function hBarChart(containerId, items, opts = {}) {
       type: "category",
       data: sorted.map(d => titleCaseLabel(d.label)),
       axisLine: { show: false }, axisTick: { show: false },
-      axisLabel: { color: textColor, fontSize: 12, fontWeight: 600 }
+      axisLabel: { color: textColor, fontSize: 12, fontWeight: 600, width: (opts.labelWidth || 150) - 14, overflow: "truncate", ellipsis: "…" }
     },
     series: [{
       type: "bar", data: sorted.map(d => ({ value: d.value, itemStyle: { color: d.color || opts.color || "#04685a", borderRadius: [0, 4, 4, 0] } })),
@@ -164,7 +164,7 @@ function groupedHBarChart(containerId, items, opts = {}) {
     yAxis: {
       type: "category", data: sorted.map(d => titleCaseLabel(d.label)),
       axisLine: { show: false }, axisTick: { show: false },
-      axisLabel: { color: textColor, fontSize: 12, fontWeight: 600 }
+      axisLabel: { color: textColor, fontSize: 12, fontWeight: 600, width: (opts.labelWidth || 150) - 14, overflow: "truncate", ellipsis: "…" }
     },
     series: [
       { name: opts.labelA || "A", type: "bar", data: sorted.map(d => d.a), barMaxWidth: 14 },

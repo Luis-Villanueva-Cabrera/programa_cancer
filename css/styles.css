@@ -382,10 +382,13 @@ main { padding: 24px 28px 48px; }
 .chart-wrap { height: 320px; }
 .chart-wrap.echart { height: 320px; }
 .chart-card.wide .chart-wrap { height: 360px; }
+.chart-wrap.tall { height: 460px; }
 
-.map-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.map-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: nowrap; }
+.map-card-head h3 { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 0; }
 
-.chip-toggle { display: flex; gap: 6px; }
+.chip-toggle { display: flex; gap: 6px; flex: 0 0 auto; }
+.toggle-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .chip {
   border: 1px solid var(--border);
   background: var(--input-bg);
@@ -397,6 +400,48 @@ main { padding: 24px 28px 48px; }
   cursor: pointer;
 }
 .chip.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+/* ===================== RANK LIST ===================== */
+
+.rank-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.rank-item { display: flex; align-items: center; gap: 10px; }
+.rank-badge {
+  width: 24px; height: 24px; flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--icon-bg);
+  color: var(--blue);
+  font-weight: 800;
+  font-size: 0.76rem;
+  display: flex; align-items: center; justify-content: center;
+}
+.rank-body { flex: 1; min-width: 0; }
+.rank-top-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.rank-name { font-weight: 600; font-size: 0.85rem; color: var(--text-main); }
+.rank-value { font-weight: 700; font-size: 0.85rem; color: var(--blue); white-space: nowrap; }
+.rank-bar-track { height: 5px; border-radius: 999px; background: var(--chart-grid); margin-top: 5px; overflow: hidden; }
+.rank-bar-fill { height: 100%; border-radius: 999px; background: var(--blue); }
+
+/* ===================== TABLA DE DATOS ===================== */
+
+.table-scroll { overflow-x: auto; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; white-space: nowrap; }
+.data-table th, .data-table td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--border); }
+.data-table th:first-child, .data-table td:first-child { text-align: left; position: sticky; left: 0; background: var(--card-bg); }
+.data-table thead th {
+  background: var(--input-bg);
+  color: var(--text-sub);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  border-bottom: 1.5px solid var(--border);
+}
+.data-table thead th:first-child { background: var(--input-bg); }
+.data-table tbody tr:hover td { background: var(--input-bg); }
+.data-table td.row-label { font-weight: 600; color: var(--text-main); }
+.data-table td.col-total, .data-table th.col-total { font-weight: 700; color: var(--blue); }
+.data-table tfoot td { font-weight: 800; color: var(--text-main); border-top: 2px solid var(--blue); border-bottom: none; background: var(--kpi-primary-bg); }
+.data-table tfoot td:first-child { background: var(--kpi-primary-bg); }
 
 /* ===================== INSIGHTS ===================== */
 
@@ -450,6 +495,7 @@ footer {
   main { padding: 18px 16px 40px; }
   .chart-wrap, .chart-wrap.echart { height: 260px; }
   .chart-card.wide .chart-wrap { height: 300px; }
+  .chart-wrap.tall { height: 380px; }
 }
 
 @media (max-width: 420px) {

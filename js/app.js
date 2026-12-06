@@ -8,7 +8,18 @@ const state = {
   dept: "ALL",
   sexo: "AMBOS",
   grupo: "AMBOS",   // AMBOS | NINEZ | ADULTOS
-  geoMetric: "casos" // casos | fallecidos
+  geoMetric: "casos", // casos | fallecidos
+  mortSiteGroup: "NINEZ", // NINEZ | ADULTOS
+  diagNinezView: "chart", // chart | table
+  siteAdultosView: "chart", // chart | table
+  caseDeptNinezView: "chart", // chart | table
+  caseDeptAdultosView: "chart", // chart | table
+  subsectorNinezView: "chart", // chart | table
+  subsectorAdultosView: "chart", // chart | table
+  deathDeptNinezView: "chart", // chart | table
+  deathDeptAdultosView: "chart", // chart | table
+  sexNinezView: "chart", // chart | table
+  sexAdultosView: "chart" // chart | table
 };
 
 /* ------------------------------ HELPERS DE CÁLCULO ------------------------------ */
@@ -132,6 +143,100 @@ function pctChange(curr, prev) {
   return ((curr - prev) / prev) * 100;
 }
 
+function deptYearTableHTML(dataset) {
+  const yearCols = YEARS.map(y => `<th>${y}</th>`).join("");
+  const colTotals = new Array(YEARS.length).fill(0);
+  let grandTotal = 0;
+
+  const rows = DEPARTMENTS.map(d => {
+    const series = dataset[d] || new Array(YEARS.length).fill(0);
+    const rowTotal = sum(series);
+    grandTotal += rowTotal;
+    series.forEach((v, i) => { colTotals[i] += v || 0; });
+    const cells = series.map(v => `<td>${fmt(v || 0)}</td>`).join("");
+    return `<tr><td class="row-label">${titleCase(DEPT_LABELS[d])}</td>${cells}<td class="col-total">${fmt(rowTotal)}</td></tr>`;
+  }).join("");
+
+  const footCells = colTotals.map(v => `<td>${fmt(v)}</td>`).join("");
+
+  return `
+    <table class="data-table">
+      <thead>
+        <tr><th>Departamento</th>${yearCols}<th class="col-total">Total</th></tr>
+      </thead>
+      <tbody>${rows}</tbody>
+      <tfoot>
+        <tr><td>Total</td>${footCells}<td class="col-total">${fmt(grandTotal)}</td></tr>
+      </tfoot>
+    </table>`;
+}
+
+const SUBSECTOR_LABELS = { PUBLICO: "Público", "SEGURIDAD SOCIAL": "Seguridad social", PRIVADO: "Privado" };
+
+function categoryYearTableHTML(dataset, labelColumnName, labelFn) {
+  const toLabel = labelFn || titleCase;
+  const yearCols = YEARS.map(y => `<th>${y}</th>`).join("");
+  const colTotals = new Array(YEARS.length).fill(0);
+  let grandTotal = 0;
+
+  const rows = Object.entries(dataset).map(([key, series]) => {
+    const rowTotal = sum(series);
+    grandTotal += rowTotal;
+    series.forEach((v, i) => { colTotals[i] += v || 0; });
+    const cells = series.map(v => `<td>${fmt(v || 0)}</td>`).join("");
+    return `<tr><td class="row-label">${toLabel(key)}</td>${cells}<td class="col-total">${fmt(rowTotal)}</td></tr>`;
+  }).join("");
+
+  const footCells = colTotals.map(v => `<td>${fmt(v)}</td>`).join("");
+
+  return `
+    <table class="data-table">
+      <thead>
+        <tr><th>${labelColumnName}</th>${yearCols}<th class="col-total">Total</th></tr>
+      </thead>
+      <tbody>${rows}</tbody>
+      <tfoot>
+        <tr><td>Total</td>${footCells}<td class="col-total">${fmt(grandTotal)}</td></tr>
+      </tfoot>
+    </table>`;
+}
+
+function deathTableHTML(group) {
+  const dataset = group === "ADULTOS" ? ADULTOS.deathDeptYear : NINEZ.deathDeptYear;
+  return deptYearTableHTML(dataset);
+}
+
+function deptSexTableHTML(group, depts) {
+  const dataset = group === "ADULTOS" ? ADULTOS.deptSex : NINEZ.deptSex;
+  let totalF = 0, totalM = 0, totalT = 0;
+  const rows = (depts || DEPARTMENTS).map(d => {
+    const v = dataset[d] || { F: 0, M: 0, T: 0 };
+    totalF += v.F; totalM += v.M; totalT += v.T;
+    return `<tr><td class="row-label">${titleCase(DEPT_LABELS[d])}</td><td>${fmt(v.F)}</td><td>${fmt(v.M)}</td><td class="col-total">${fmt(v.T)}</td></tr>`;
+  }).join("");
+  return `<table class="data-table">
+      <thead><tr><th>Departamento</th><th>Femenino</th><th>Masculino</th><th>Total casos</th></tr></thead>
+      <tbody>${rows}</tbody>
+      <tfoot>
+        <tr><td>Total</td><td class="col-total">${fmt(totalF)}</td><td class="col-total">${fmt(totalM)}</td><td class="col-total">${fmt(totalT)}</td></tr>
+        <tr><td>%</td><td>${totalT > 0 ? (totalF / totalT * 100).toFixed(1) : "0.0"}%</td><td>${totalT > 0 ? (totalM / totalT * 100).toFixed(1) : "0.0"}%</td><td class="col-total">100.0%</td></tr>
+      </tfoot>
+    </table>`;
+}
+
+function casesDeptYearDataset(group) {
+  const dataset = {};
+  DEPARTMENTS.forEach(d => {
+    if (group === "ADULTOS") {
+      const dd = ADULTOS.deptYearSex[d];
+      dataset[d] = dd ? dd.F.map((v, i) => (v || 0) + (dd.M[i] || 0)) : new Array(YEARS.length).fill(0);
+    } else {
+      dataset[d] = NINEZ.deptYear[d] || new Array(YEARS.length).fill(0);
+    }
+  });
+  return dataset;
+}
+
 function titleCase(s) {
   if (!s) return s;
   return s.toLocaleLowerCase("es").split(" ").map(w => w ? w.charAt(0).toLocaleUpperCase("es") + w.slice(1) : w).join(" ");
@@ -170,6 +275,22 @@ const ICONS = {
 
 /* ------------------------------ MÓDULO 1: RESUMEN NACIONAL ------------------------------ */
 
+function combinedTypeTotals(yf, yt) {
+  const totals = {};
+  Object.entries(sumSeriesRange(NINEZ.diagYear, yf, yt)).forEach(([k, v]) => { totals[k] = (totals[k] || 0) + v; });
+  Object.entries(sumSeriesRange(ADULTOS.siteYear, yf, yt)).forEach(([k, v]) => { totals[k] = (totals[k] || 0) + v; });
+  return totals;
+}
+
+function sexTotals(depts, group) {
+  let F = 0, M = 0;
+  depts.forEach(d => {
+    if (group !== "ADULTOS") { const n = NINEZ.deptSex[d]; if (n) { F += n.F || 0; M += n.M || 0; } }
+    if (group !== "NINEZ") { const a = ADULTOS.deptSex[d]; if (a) { F += a.F || 0; M += a.M || 0; } }
+  });
+  return { F, M, T: F + M };
+}
+
 function renderResumen() {
   const { yearFromIdx: yf, yearToIdx: yt, sexo, grupo } = state;
   const depts = selectedDepts();
@@ -188,15 +309,30 @@ function renderResumen() {
   const lastYearVal = combinedCases[combinedCases.length - 1];
   const prevYearVal = combinedCases[combinedCases.length - 2];
   const variation = pctChange(lastYearVal, prevYearVal);
+  const letalidad = totalCases > 0 ? (totalDeaths / totalCases * 100) : 0;
 
   const deptTotals = deptTotalsCases(yf, yt, sexo, grupo);
   const top = topEntry(deptTotals);
 
+  const typeTotals = combinedTypeTotals(yf, yt);
+  const topType = topEntry(typeTotals);
+
+  const sexes = sexTotals(depts);
+  const femalePct = sexes.T > 0 ? (sexes.F / sexes.T * 100) : 0;
+
+  const totalNinez = sum(ninezArr);
+  const totalAdultos = sum(adultosArr);
+  const shareNinez = (totalNinez + totalAdultos) > 0 ? (totalNinez / (totalNinez + totalAdultos) * 100) : 0;
+
   document.getElementById("kpiResumen").innerHTML = [
     kpiCard(ICONS.cases, "Casos nuevos totales", fmt(totalCases), { primary: true, sub: `${labels[0]}–${labels[labels.length - 1]}` }),
     kpiCard(ICONS.deaths, "Fallecidos totales", fmt(totalDeaths)),
+    kpiCard(ICONS.ratio, "Letalidad global", `${letalidad.toFixed(1)}%`, { sub: "fallecidos / casos nuevos" }),
     kpiCard(ICONS.trend, "Variación interanual", (variation === null ? "s/d" : (variation >= 0 ? "+" : "") + variation.toFixed(1) + "%"), { sub: "último año vs. anterior" }),
-    kpiCard(ICONS.dept, "Departamento líder", titleCase(DEPT_LABELS[top.key] || "—"), { sub: `${fmt(top.value)} casos` })
+    kpiCard(ICONS.dept, "Departamento líder", titleCase(DEPT_LABELS[top.key] || "—"), { sub: `${fmt(top.value)} casos` }),
+    kpiCard(ICONS.diag, "Tipo más frecuente", titleCase(topType.key || "—"), { sub: `${fmt(topType.value)} casos · nacional` }),
+    kpiCard(ICONS.sex, "Distribución por sexo", `${femalePct.toFixed(0)}% F / ${(100 - femalePct).toFixed(0)}% M`, { sub: "histórico 2016–2025" }),
+    kpiCard(ICONS.age, "Niñez vs. adultos", `${shareNinez.toFixed(0)}% / ${(100 - shareNinez).toFixed(0)}%`, { sub: "niñez · adultos" })
   ].join("");
 
   lineChart("chartTrendResumen", labels, [
@@ -204,17 +340,52 @@ function renderResumen() {
     { name: "Fallecidos", data: combinedDeaths, color: PALETTE.red }
   ]);
 
-  donutChart("chartShareResumen", [
-    { label: "Niñez y adolescencia", value: sum(ninezArr), color: PALETTE.teal },
-    { label: "Adultos", value: sum(adultosArr), color: PALETTE.blue }
+  const sexNinez = sexTotals(depts, "NINEZ");
+  const sexAdultos = sexTotals(depts, "ADULTOS");
+
+  donutChart("chartSexNinezResumen", [
+    { label: "Femenino", value: sexNinez.F, color: PALETTE.female },
+    { label: "Masculino", value: sexNinez.M, color: PALETTE.male }
   ]);
 
-  const shareNinez = (sum(ninezArr) + sum(adultosArr)) > 0 ? (sum(ninezArr) / (sum(ninezArr) + sum(adultosArr)) * 100) : 0;
+  donutChart("chartSexAdultosResumen", [
+    { label: "Femenino", value: sexAdultos.F, color: PALETTE.female },
+    { label: "Masculino", value: sexAdultos.M, color: PALETTE.male }
+  ]);
+
+  document.getElementById("sexNinezTableWrap").innerHTML = deptSexTableHTML("NINEZ", depts);
+  document.getElementById("sexAdultosTableWrap").innerHTML = deptSexTableHTML("ADULTOS", depts);
+
+  const rankSorted = Object.entries(deptTotals).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const rankMax = rankSorted.length ? rankSorted[0][1] : 0;
+  document.getElementById("rankTop3Resumen").innerHTML = rankSorted.map(([d, v], i) => `
+    <li class="rank-item">
+      <span class="rank-badge">${i + 1}</span>
+      <div class="rank-body">
+        <div class="rank-top-row">
+          <span class="rank-name">${titleCase(DEPT_LABELS[d])}</span>
+          <span class="rank-value">${fmt(v)}</span>
+        </div>
+        <div class="rank-bar-track"><div class="rank-bar-fill" style="width:${rankMax > 0 ? (v / rankMax * 100) : 0}%"></div></div>
+      </div>
+    </li>`).join("");
+
+  let peakIdx = 0;
+  combinedCases.forEach((v, i) => { if (v > combinedCases[peakIdx]) peakIdx = i; });
+  const peakYear = labels[peakIdx];
+
+  const letalidadFirst = combinedCases[0] > 0 ? (combinedDeaths[0] / combinedCases[0] * 100) : null;
+  const letalidadLast = combinedCases[combinedCases.length - 1] > 0 ? (combinedDeaths[combinedDeaths.length - 1] / combinedCases[combinedCases.length - 1] * 100) : null;
+  const letalidadTrendUp = letalidadFirst !== null && letalidadLast !== null && letalidadLast > letalidadFirst;
+
   document.getElementById("insightsResumen").innerHTML = [
-    `El <strong>${titleCase(DEPT_LABELS[top.key])}</strong> concentra el mayor número de casos nuevos en el período (${fmt(top.value)}).`,
+    `El departamento de <strong>${titleCase(DEPT_LABELS[top.key])}</strong> concentra el mayor número de casos nuevos en el período (${fmt(top.value)}).`,
     variation !== null ? `Los casos nuevos ${variation >= 0 ? "aumentaron" : "disminuyeron"} un ${Math.abs(variation).toFixed(1)}% respecto a la gestión anterior.` : `No hay suficientes años en el rango para calcular variación interanual.`,
-    `Los adultos representan aproximadamente el ${(100 - shareNinez).toFixed(0)}% de los casos nuevos del período, frente a ${shareNinez.toFixed(0)}% en niñez y adolescencia.`
-  ].map(t => `<li>${t}</li>`).join("");
+    `Los adultos representan aproximadamente el ${(100 - shareNinez).toFixed(0)}% de los casos nuevos del período, frente a ${shareNinez.toFixed(0)}% en niñez y adolescencia.`,
+    `${labels.length > 1 ? `El año con mayor número de casos nuevos registrados fue <strong>${peakYear}</strong> (${fmt(combinedCases[peakIdx])} casos).` : ""}`,
+    letalidadFirst !== null && letalidadLast !== null ? `La letalidad (fallecidos/casos) ${letalidadTrendUp ? "aumentó" : "disminuyó"} de ${letalidadFirst.toFixed(1)}% en ${labels[0]} a ${letalidadLast.toFixed(1)}% en ${labels[labels.length - 1]}.` : "",
+    `El sexo <strong>${femalePct >= 50 ? "femenino" : "masculino"}</strong> concentra el ${Math.max(femalePct, 100 - femalePct).toFixed(0)}% de los casos registrados en el histórico 2016–2025.`
+  ].filter(Boolean).map(t => `<li>${t}</li>`).join("");
 }
 
 /* ------------------------------ MÓDULO 2: DISTRIBUCIÓN GEOGRÁFICA ------------------------------ */
@@ -254,7 +425,8 @@ function renderGeografia() {
 /* ------------------------------ MÓDULO 3: TIPOS DE CÁNCER ------------------------------ */
 
 function renderTipos() {
-  const { yearFromIdx: yf, yearToIdx: yt } = state;
+  const { yearFromIdx: yf, yearToIdx: yt, sexo } = state;
+  const depts = selectedDepts();
 
   const diagTotals = sumSeriesRange(NINEZ.diagYear, yf, yt);
   const siteTotals = sumSeriesRange(ADULTOS.siteYear, yf, yt);
@@ -262,6 +434,11 @@ function renderTipos() {
 
   const topDiag = topEntry(diagTotals);
   const topSite = topEntry(siteTotals);
+
+  lineChart("chartTrendCompare", yearLabels(), [
+    { name: "Niñez y adolescencia", data: ninezCasesByYearArr(depts, sexo, yf, yt), color: PALETTE.teal },
+    { name: "Adultos", data: adultosCasesByYearArr(depts, sexo, yf, yt), color: PALETTE.blue }
+  ]);
 
   document.getElementById("kpiTipos").innerHTML = [
     kpiCard(ICONS.diag, "Diagnóstico más frecuente (niñez)", titleCase(topDiag.key), { primary: true, sub: `${fmt(topDiag.value)} casos` }),
@@ -273,12 +450,34 @@ function renderTipos() {
   hBarChart("chartDiagNinez", Object.entries(diagTotals).map(([k, v]) => ({ label: k, value: v, color: PALETTE.teal })));
   hBarChart("chartSiteAdultos", Object.entries(siteTotals).map(([k, v]) => ({ label: k, value: v, color: PALETTE.blue })));
 
-  stackedBarChart("chartSubsectorTipos", yearLabels(), [
-    { name: "Niñez · Público", data: NINEZ.subsectorYear.PUBLICO.slice(yf, yt + 1), color: PALETTE.teal },
-    { name: "Adultos · Público", data: ADULTOS.subsectorYear.PUBLICO.slice(yf, yt + 1), color: PALETTE.blue },
-    { name: "Seguridad social", data: ADULTOS.subsectorYear["SEGURIDAD SOCIAL"].slice(yf, yt + 1).map((v, i) => v + NINEZ.subsectorYear["SEGURIDAD SOCIAL"][yf + i]), color: PALETTE.amber },
-    { name: "Privado", data: ADULTOS.subsectorYear.PRIVADO.slice(yf, yt + 1).map((v, i) => v + NINEZ.subsectorYear.PRIVADO[yf + i]), color: PALETTE.indigo }
+  document.getElementById("diagNinezTableWrap").innerHTML = categoryYearTableHTML(NINEZ.diagYear, "Diagnóstico");
+  document.getElementById("siteAdultosTableWrap").innerHTML = categoryYearTableHTML(ADULTOS.siteYear, "Sitio primario");
+
+  stackedBarChart("chartSubsectorNinez", yearLabels(), [
+    { name: "Público", data: NINEZ.subsectorYear.PUBLICO.slice(yf, yt + 1), color: PALETTE.teal },
+    { name: "Seguridad social", data: NINEZ.subsectorYear["SEGURIDAD SOCIAL"].slice(yf, yt + 1), color: PALETTE.amber },
+    { name: "Privado", data: NINEZ.subsectorYear.PRIVADO.slice(yf, yt + 1), color: PALETTE.indigo }
   ]);
+  document.getElementById("subsectorNinezTableWrap").innerHTML = categoryYearTableHTML(NINEZ.subsectorYear, "Subsector", k => SUBSECTOR_LABELS[k] || titleCase(k));
+
+  stackedBarChart("chartSubsectorAdultos", yearLabels(), [
+    { name: "Público", data: ADULTOS.subsectorYear.PUBLICO.slice(yf, yt + 1), color: PALETTE.blue },
+    { name: "Seguridad social", data: ADULTOS.subsectorYear["SEGURIDAD SOCIAL"].slice(yf, yt + 1), color: PALETTE.amber },
+    { name: "Privado", data: ADULTOS.subsectorYear.PRIVADO.slice(yf, yt + 1), color: PALETTE.indigo }
+  ]);
+  document.getElementById("subsectorAdultosTableWrap").innerHTML = categoryYearTableHTML(ADULTOS.subsectorYear, "Subsector", k => SUBSECTOR_LABELS[k] || titleCase(k));
+
+  const caseDatasetNinez = casesDeptYearDataset("NINEZ");
+  hBarChart("chartCaseDeptNinez", DEPARTMENTS.map(d => ({
+    label: DEPT_LABELS[d], value: sum(caseDatasetNinez[d] || []), color: PALETTE.teal
+  })));
+  document.getElementById("caseTableWrapNinez").innerHTML = deptYearTableHTML(caseDatasetNinez);
+
+  const caseDatasetAdultos = casesDeptYearDataset("ADULTOS");
+  hBarChart("chartCaseDeptAdultos", DEPARTMENTS.map(d => ({
+    label: DEPT_LABELS[d], value: sum(caseDatasetAdultos[d] || []), color: PALETTE.blue
+  })));
+  document.getElementById("caseTableWrapAdultos").innerHTML = deptYearTableHTML(caseDatasetAdultos);
 
   const subNinezTotal = sum(Object.values(subNinez));
   document.getElementById("insightsTipos").innerHTML = [
@@ -318,50 +517,6 @@ function renderDemografia() {
   ].map(t => `<li>${t}</li>`).join("");
 }
 
-/* ------------------------------ MÓDULO 5: EVOLUCIÓN TEMPORAL ------------------------------ */
-
-function renderTemporal() {
-  const { yearFromIdx: yf, yearToIdx: yt, sexo } = state;
-  const depts = selectedDepts();
-  const labels = yearLabels();
-
-  const ninezArr = ninezCasesByYearArr(depts, sexo, yf, yt);
-  const adultosArr = adultosCasesByYearArr(depts, sexo, yf, yt);
-
-  lineChart("chartTrendCompare", labels, [
-    { name: "Niñez y adolescencia", data: ninezArr, color: PALETTE.teal },
-    { name: "Adultos", data: adultosArr, color: PALETTE.blue }
-  ]);
-
-  stackedBarChart("chartSubsectorNinezTemporal", labels, [
-    { name: "Público", data: NINEZ.subsectorYear.PUBLICO.slice(yf, yt + 1), color: PALETTE.teal },
-    { name: "Seguridad social", data: NINEZ.subsectorYear["SEGURIDAD SOCIAL"].slice(yf, yt + 1), color: PALETTE.amber },
-    { name: "Privado", data: NINEZ.subsectorYear.PRIVADO.slice(yf, yt + 1), color: PALETTE.indigo }
-  ]);
-
-  stackedBarChart("chartSubsectorAdultosTemporal", labels, [
-    { name: "Público", data: ADULTOS.subsectorYear.PUBLICO.slice(yf, yt + 1), color: PALETTE.blue },
-    { name: "Seguridad social", data: ADULTOS.subsectorYear["SEGURIDAD SOCIAL"].slice(yf, yt + 1), color: PALETTE.amber },
-    { name: "Privado", data: ADULTOS.subsectorYear.PRIVADO.slice(yf, yt + 1), color: PALETTE.indigo }
-  ]);
-
-  const growthNinez = pctChange(ninezArr[ninezArr.length - 1], ninezArr[0]);
-  const growthAdultos = pctChange(adultosArr[adultosArr.length - 1], adultosArr[0]);
-
-  document.getElementById("kpiTemporal").innerHTML = [
-    kpiCard(ICONS.trend, "Crecimiento niñez (período)", growthNinez === null ? "s/d" : `${growthNinez >= 0 ? "+" : ""}${growthNinez.toFixed(1)}%`, { primary: true, sub: `${labels[0]} → ${labels[labels.length - 1]}` }),
-    kpiCard(ICONS.trend, "Crecimiento adultos (período)", growthAdultos === null ? "s/d" : `${growthAdultos >= 0 ? "+" : ""}${growthAdultos.toFixed(1)}%`, { sub: `${labels[0]} → ${labels[labels.length - 1]}` }),
-    kpiCard(ICONS.cases, "Promedio anual niñez", fmt(sum(ninezArr) / ninezArr.length)),
-    kpiCard(ICONS.cases, "Promedio anual adultos", fmt(sum(adultosArr) / adultosArr.length))
-  ].join("");
-
-  document.getElementById("insightsTemporal").innerHTML = [
-    growthNinez !== null ? `Los casos en niñez y adolescencia ${growthNinez >= 0 ? "crecieron" : "se redujeron"} un ${Math.abs(growthNinez).toFixed(1)}% entre ${labels[0]} y ${labels[labels.length - 1]}.` : "",
-    growthAdultos !== null ? `Los casos en adultos ${growthAdultos >= 0 ? "crecieron" : "se redujeron"} un ${Math.abs(growthAdultos).toFixed(1)}% en el mismo período.` : "",
-    `El subsector público es la principal fuente de atención registrada en ambos grupos poblacionales durante todo el período.`
-  ].filter(Boolean).map(t => `<li>${t}</li>`).join("");
-}
-
 /* ------------------------------ MÓDULO 6: MORTALIDAD ------------------------------ */
 
 function renderMortalidad() {
@@ -393,14 +548,32 @@ function renderMortalidad() {
     { name: "Adultos", data: adultosArr, color: PALETTE.red }
   ]);
 
-  hBarChart("chartRankMortalidad", DEPARTMENTS.map(d => ({
-    label: DEPT_LABELS[d], value: deathTotals[d], color: PALETTE.red
+  const siteGroup = state.mortSiteGroup;
+  const siteData = siteGroup === "ADULTOS" ? ADULTOS.deathSiteSex : NINEZ.deathDiagSex;
+  const siteItems = Object.entries(siteData).map(([k, v]) => ({ label: k, a: v.F, b: v.M }));
+  const siteTop = Object.entries(siteData).reduce((best, [k, v]) => (!best || v.T > best[1].T ? [k, v] : best), null);
+
+  groupedHBarChart("chartSiteMortalidad", siteItems, {
+    colorA: PALETTE.female, colorB: PALETTE.male,
+    labelA: "Femenino", labelB: "Masculino",
+    labelWidth: 210
+  });
+
+  hBarChart("chartDeathDeptNinez", DEPARTMENTS.map(d => ({
+    label: DEPT_LABELS[d], value: sum(NINEZ.deathDeptYear[d] || []), color: PALETTE.teal
   })));
+  document.getElementById("deathTableWrapNinez").innerHTML = deathTableHTML("NINEZ");
+
+  hBarChart("chartDeathDeptAdultos", DEPARTMENTS.map(d => ({
+    label: DEPT_LABELS[d], value: sum(ADULTOS.deathDeptYear[d] || []), color: PALETTE.red
+  })));
+  document.getElementById("deathTableWrapAdultos").innerHTML = deathTableHTML("ADULTOS");
 
   document.getElementById("insightsMortalidad").innerHTML = [
     `${titleCase(DEPT_LABELS[top.key])} registra el mayor número de fallecidos del período (${fmt(top.value)}).`,
     variation !== null ? `La mortalidad ${variation >= 0 ? "aumentó" : "disminuyó"} un ${Math.abs(variation).toFixed(1)}% respecto a la gestión anterior.` : "",
-    `Los fallecidos por departamento y año no están desagregados por sexo en la fuente; esta vista no aplica el filtro de sexo.`
+    `Los fallecidos por departamento y año no están desagregados por sexo en la fuente; esta vista no aplica el filtro de sexo.`,
+    siteTop ? `En ${siteGroup === "ADULTOS" ? "adultos" : "niñez y adolescencia"}, ${titleCase(siteTop[0])} es el sitio primario con más fallecidos acumulados 2016–2025 (${fmt(siteTop[1].T)}).` : ""
   ].filter(Boolean).map(t => `<li>${t}</li>`).join("");
 }
 
@@ -442,7 +615,6 @@ const MODULE_TITLES = {
   geografia: ["Distribución geográfica", "Casos y fallecidos por departamento"],
   tipos: ["Tipos de cáncer", "Diagnósticos y sitios primarios más frecuentes"],
   demografia: ["Caracterización demográfica", "Perfil por edad y sexo · Total del período"],
-  temporal: ["Evolución temporal", "Tendencias multianuales por grupo poblacional"],
   mortalidad: ["Mortalidad", "Fallecidos por año y departamento"],
   comparativo: ["Análisis comparativo", "Incidencia vs. mortalidad en adultos"]
 };
@@ -452,7 +624,6 @@ const MODULE_RENDERERS = {
   geografia: renderGeografia,
   tipos: renderTipos,
   demografia: renderDemografia,
-  temporal: renderTemporal,
   mortalidad: renderMortalidad,
   comparativo: renderComparativo
 };
@@ -557,6 +728,187 @@ function initFilters() {
     state.geoMetric = chip.dataset.metric;
     renderGeografia();
   });
+
+  document.getElementById("mortSiteToggle").addEventListener("click", (e) => {
+    const chip = e.target.closest(".chip");
+    if (!chip) return;
+    document.querySelectorAll("#mortSiteToggle .chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    state.mortSiteGroup = chip.dataset.group;
+    renderMortalidad();
+  });
+
+  document.getElementById("diagNinezViewToggle").addEventListener("click", (e) => {
+    const chip = e.target.closest(".chip");
+    if (!chip) return;
+    document.querySelectorAll("#diagNinezViewToggle .chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    state.diagNinezView = chip.dataset.view;
+    applyDiagNinezView();
+  });
+
+  document.getElementById("siteAdultosViewToggle").addEventListener("click", (e) => {
+    const chip = e.target.closest(".chip");
+    if (!chip) return;
+    document.querySelectorAll("#siteAdultosViewToggle .chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    state.siteAdultosView = chip.dataset.view;
+    applySiteAdultosView();
+  });
+
+  document.getElementById("caseViewToggleNinez").addEventListener("click", (e) => {
+    const chip = e.target.closest(".chip");
+    if (!chip) return;
+    document.querySelectorAll("#caseViewToggleNinez .chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    state.caseDeptNinezView = chip.dataset.view;
+    applyCaseDeptNinezView();
+  });
+
+  document.getElementById("caseViewToggleAdultos").addEventListener("click", (e) => {
+    const chip = e.target.closest(".chip");
+    if (!chip) return;
+    document.querySelectorAll("#caseViewToggleAdultos .chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    state.caseDeptAdultosView = chip.dataset.view;
+    applyCaseDeptAdultosView();
+  });
+
+  document.getElementById("subsectorNinezViewToggle").addEventListener("click", (e) => {
+    const chip = e.target.closest(".chip");
+    if (!chip) return;
+    document.querySelectorAll("#subsectorNinezViewToggle .chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    state.subsectorNinezView = chip.dataset.view;
+    applySubsectorNinezView();
+  });
+
+  document.getElementById("subsectorAdultosViewToggle").addEventListener("click", (e) => {
+    const chip = e.target.closest(".chip");
+    if (!chip) return;
+    document.querySelectorAll("#subsectorAdultosViewToggle .chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    state.subsectorAdultosView = chip.dataset.view;
+    applySubsectorAdultosView();
+  });
+
+  document.getElementById("deathDeptNinezViewToggle").addEventListener("click", (e) => {
+    const chip = e.target.closest(".chip");
+    if (!chip) return;
+    document.querySelectorAll("#deathDeptNinezViewToggle .chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    state.deathDeptNinezView = chip.dataset.view;
+    applyDeathDeptNinezView();
+  });
+
+  document.getElementById("deathDeptAdultosViewToggle").addEventListener("click", (e) => {
+    const chip = e.target.closest(".chip");
+    if (!chip) return;
+    document.querySelectorAll("#deathDeptAdultosViewToggle .chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    state.deathDeptAdultosView = chip.dataset.view;
+    applyDeathDeptAdultosView();
+  });
+
+  document.getElementById("sexNinezViewToggle").addEventListener("click", (e) => {
+    const chip = e.target.closest(".chip");
+    if (!chip) return;
+    document.querySelectorAll("#sexNinezViewToggle .chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    state.sexNinezView = chip.dataset.view;
+    applySexNinezView();
+  });
+
+  document.getElementById("sexAdultosViewToggle").addEventListener("click", (e) => {
+    const chip = e.target.closest(".chip");
+    if (!chip) return;
+    document.querySelectorAll("#sexAdultosViewToggle .chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    state.sexAdultosView = chip.dataset.view;
+    applySexAdultosView();
+  });
+}
+
+function applyDiagNinezView() {
+  const isTable = state.diagNinezView === "table";
+  document.getElementById("chartDiagNinez").hidden = isTable;
+  document.getElementById("diagNinezTableWrap").hidden = !isTable;
+  document.getElementById("diagNinezNote").textContent = isTable
+    ? "Datos completos de la fuente 2016–2025, independiente del filtro de período."
+    : "Casos nuevos del período seleccionado.";
+  if (!isTable && CHART_INSTANCES.chartDiagNinez) CHART_INSTANCES.chartDiagNinez.resize();
+}
+
+function applySiteAdultosView() {
+  const isTable = state.siteAdultosView === "table";
+  document.getElementById("chartSiteAdultos").hidden = isTable;
+  document.getElementById("siteAdultosTableWrap").hidden = !isTable;
+  document.getElementById("siteAdultosNote").textContent = isTable
+    ? "Datos completos de la fuente 2016–2025, independiente del filtro de período."
+    : "Casos nuevos del período seleccionado.";
+  if (!isTable && CHART_INSTANCES.chartSiteAdultos) CHART_INSTANCES.chartSiteAdultos.resize();
+}
+
+function applyCaseDeptNinezView() {
+  const isTable = state.caseDeptNinezView === "table";
+  document.getElementById("chartCaseDeptNinez").hidden = isTable;
+  document.getElementById("caseTableWrapNinez").hidden = !isTable;
+  if (!isTable && CHART_INSTANCES.chartCaseDeptNinez) CHART_INSTANCES.chartCaseDeptNinez.resize();
+}
+
+function applyCaseDeptAdultosView() {
+  const isTable = state.caseDeptAdultosView === "table";
+  document.getElementById("chartCaseDeptAdultos").hidden = isTable;
+  document.getElementById("caseTableWrapAdultos").hidden = !isTable;
+  if (!isTable && CHART_INSTANCES.chartCaseDeptAdultos) CHART_INSTANCES.chartCaseDeptAdultos.resize();
+}
+
+function applySubsectorNinezView() {
+  const isTable = state.subsectorNinezView === "table";
+  document.getElementById("chartSubsectorNinez").hidden = isTable;
+  document.getElementById("subsectorNinezTableWrap").hidden = !isTable;
+  document.getElementById("subsectorNinezNote").textContent = isTable
+    ? "Datos completos de la fuente 2016–2025, independiente del filtro de período."
+    : "Casos nuevos del período seleccionado.";
+  if (!isTable && CHART_INSTANCES.chartSubsectorNinez) CHART_INSTANCES.chartSubsectorNinez.resize();
+}
+
+function applySubsectorAdultosView() {
+  const isTable = state.subsectorAdultosView === "table";
+  document.getElementById("chartSubsectorAdultos").hidden = isTable;
+  document.getElementById("subsectorAdultosTableWrap").hidden = !isTable;
+  document.getElementById("subsectorAdultosNote").textContent = isTable
+    ? "Datos completos de la fuente 2016–2025, independiente del filtro de período."
+    : "Casos nuevos del período seleccionado.";
+  if (!isTable && CHART_INSTANCES.chartSubsectorAdultos) CHART_INSTANCES.chartSubsectorAdultos.resize();
+}
+
+function applyDeathDeptNinezView() {
+  const isTable = state.deathDeptNinezView === "table";
+  document.getElementById("chartDeathDeptNinez").hidden = isTable;
+  document.getElementById("deathTableWrapNinez").hidden = !isTable;
+  if (!isTable && CHART_INSTANCES.chartDeathDeptNinez) CHART_INSTANCES.chartDeathDeptNinez.resize();
+}
+
+function applyDeathDeptAdultosView() {
+  const isTable = state.deathDeptAdultosView === "table";
+  document.getElementById("chartDeathDeptAdultos").hidden = isTable;
+  document.getElementById("deathTableWrapAdultos").hidden = !isTable;
+  if (!isTable && CHART_INSTANCES.chartDeathDeptAdultos) CHART_INSTANCES.chartDeathDeptAdultos.resize();
+}
+
+function applySexNinezView() {
+  const isTable = state.sexNinezView === "table";
+  document.getElementById("chartSexNinezResumen").hidden = isTable;
+  document.getElementById("sexNinezTableWrap").hidden = !isTable;
+  if (!isTable && CHART_INSTANCES.chartSexNinezResumen) CHART_INSTANCES.chartSexNinezResumen.resize();
+}
+
+function applySexAdultosView() {
+  const isTable = state.sexAdultosView === "table";
+  document.getElementById("chartSexAdultosResumen").hidden = isTable;
+  document.getElementById("sexAdultosTableWrap").hidden = !isTable;
+  if (!isTable && CHART_INSTANCES.chartSexAdultosResumen) CHART_INSTANCES.chartSexAdultosResumen.resize();
 }
 
 /* ------------------------------ TEMA CLARO / OSCURO ------------------------------ */

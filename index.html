@@ -40,10 +40,6 @@
         <svg class="side-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/><circle cx="18" cy="8" r="2.3"/><path d="M22 21v-1.6a4 4 0 0 0-3-3.87"/></svg>
         <span>Caracterización demográfica</span>
       </button>
-      <button class="side-link" data-module="temporal">
-        <svg class="side-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M3 5v7h7"/><path d="M12 7v5l4 2"/></svg>
-        <span>Evolución temporal</span>
-      </button>
       <button class="side-link" data-module="mortalidad">
         <svg class="side-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/></svg>
         <span>Mortalidad</span>
@@ -140,8 +136,33 @@
             <div class="chart-wrap echart" id="chartTrendResumen"></div>
           </div>
           <div class="chart-card">
-            <h3>Participación por grupo poblacional</h3>
-            <div class="chart-wrap echart" id="chartShareResumen"></div>
+            <div class="map-card-head">
+              <h3>Distribución por sexo — niñez y adolescencia</h3>
+              <div class="chip-toggle" id="sexNinezViewToggle">
+                <button type="button" class="chip active" data-view="chart">Gráfico</button>
+                <button type="button" class="chip" data-view="table">Tabla</button>
+              </div>
+            </div>
+            <p class="chart-note">Histórico 2016–2025.</p>
+            <div class="chart-wrap echart" id="chartSexNinezResumen"></div>
+            <div class="table-scroll" id="sexNinezTableWrap" hidden></div>
+          </div>
+          <div class="chart-card">
+            <div class="map-card-head">
+              <h3>Distribución por sexo — adultos</h3>
+              <div class="chip-toggle" id="sexAdultosViewToggle">
+                <button type="button" class="chip active" data-view="chart">Gráfico</button>
+                <button type="button" class="chip" data-view="table">Tabla</button>
+              </div>
+            </div>
+            <p class="chart-note">Histórico 2016–2025.</p>
+            <div class="chart-wrap echart" id="chartSexAdultosResumen"></div>
+            <div class="table-scroll" id="sexAdultosTableWrap" hidden></div>
+          </div>
+          <div class="chart-card">
+            <h3>Top 3 departamentos</h3>
+            <p class="chart-note">Casos nuevos, según filtros aplicados.</p>
+            <ol class="rank-list" id="rankTop3Resumen"></ol>
           </div>
         </div>
 
@@ -182,19 +203,81 @@
         <div class="kpi-grid" id="kpiTipos"></div>
 
         <div class="charts-grid">
-          <div class="chart-card">
-            <h3>Niñez y adolescencia — diagnósticos</h3>
-            <p class="chart-note">Casos nuevos del período seleccionado.</p>
-            <div class="chart-wrap echart" id="chartDiagNinez"></div>
-          </div>
-          <div class="chart-card">
-            <h3>Adultos — sitio primario</h3>
-            <p class="chart-note">Casos nuevos del período seleccionado.</p>
-            <div class="chart-wrap echart" id="chartSiteAdultos"></div>
+          <div class="chart-card wide">
+            <h3>Casos nuevos por año — niñez vs. adultos</h3>
+            <div class="chart-wrap echart" id="chartTrendCompare"></div>
           </div>
           <div class="chart-card wide">
-            <h3>Casos nuevos por subsector de salud</h3>
-            <div class="chart-wrap echart" id="chartSubsectorTipos"></div>
+            <div class="map-card-head">
+              <h3>Niñez y adolescencia — diagnósticos</h3>
+              <div class="chip-toggle" id="diagNinezViewToggle">
+                <button type="button" class="chip active" data-view="chart">Gráfico</button>
+                <button type="button" class="chip" data-view="table">Tabla</button>
+              </div>
+            </div>
+            <p class="chart-note" id="diagNinezNote">Casos nuevos del período seleccionado.</p>
+            <div class="chart-wrap echart" id="chartDiagNinez"></div>
+            <div class="table-scroll" id="diagNinezTableWrap" hidden></div>
+          </div>
+          <div class="chart-card wide">
+            <div class="map-card-head">
+              <h3>Adultos — sitio primario</h3>
+              <div class="chip-toggle" id="siteAdultosViewToggle">
+                <button type="button" class="chip active" data-view="chart">Gráfico</button>
+                <button type="button" class="chip" data-view="table">Tabla</button>
+              </div>
+            </div>
+            <p class="chart-note" id="siteAdultosNote">Casos nuevos del período seleccionado.</p>
+            <div class="chart-wrap echart" id="chartSiteAdultos"></div>
+            <div class="table-scroll" id="siteAdultosTableWrap" hidden></div>
+          </div>
+          <div class="chart-card wide">
+            <div class="map-card-head">
+              <h3>Niñez y adolescencia — casos nuevos por departamento y año</h3>
+              <div class="chip-toggle" id="caseViewToggleNinez">
+                <button type="button" class="chip active" data-view="chart">Gráfico</button>
+                <button type="button" class="chip" data-view="table">Tabla</button>
+              </div>
+            </div>
+            <p class="chart-note">Datos completos de la fuente 2016–2025, independiente de los filtros de período y departamento.</p>
+            <div class="chart-wrap echart" id="chartCaseDeptNinez"></div>
+            <div class="table-scroll" id="caseTableWrapNinez" hidden></div>
+          </div>
+          <div class="chart-card wide">
+            <div class="map-card-head">
+              <h3>Adultos — casos nuevos por departamento y año</h3>
+              <div class="chip-toggle" id="caseViewToggleAdultos">
+                <button type="button" class="chip active" data-view="chart">Gráfico</button>
+                <button type="button" class="chip" data-view="table">Tabla</button>
+              </div>
+            </div>
+            <p class="chart-note">Datos completos de la fuente 2016–2025, independiente de los filtros de período y departamento.</p>
+            <div class="chart-wrap echart" id="chartCaseDeptAdultos"></div>
+            <div class="table-scroll" id="caseTableWrapAdultos" hidden></div>
+          </div>
+          <div class="chart-card wide">
+            <div class="map-card-head">
+              <h3>Niñez y adolescencia — casos nuevos por subsector de salud</h3>
+              <div class="chip-toggle" id="subsectorNinezViewToggle">
+                <button type="button" class="chip active" data-view="chart">Gráfico</button>
+                <button type="button" class="chip" data-view="table">Tabla</button>
+              </div>
+            </div>
+            <p class="chart-note" id="subsectorNinezNote">Casos nuevos del período seleccionado.</p>
+            <div class="chart-wrap echart" id="chartSubsectorNinez"></div>
+            <div class="table-scroll" id="subsectorNinezTableWrap" hidden></div>
+          </div>
+          <div class="chart-card wide">
+            <div class="map-card-head">
+              <h3>Adultos — casos nuevos por subsector de salud</h3>
+              <div class="chip-toggle" id="subsectorAdultosViewToggle">
+                <button type="button" class="chip active" data-view="chart">Gráfico</button>
+                <button type="button" class="chip" data-view="table">Tabla</button>
+              </div>
+            </div>
+            <p class="chart-note" id="subsectorAdultosNote">Casos nuevos del período seleccionado.</p>
+            <div class="chart-wrap echart" id="chartSubsectorAdultos"></div>
+            <div class="table-scroll" id="subsectorAdultosTableWrap" hidden></div>
           </div>
         </div>
 
@@ -227,32 +310,6 @@
         </div>
       </section>
 
-      <!-- ===================== 5. EVOLUCIÓN TEMPORAL ===================== -->
-      <section id="mod-temporal" class="module">
-        <p class="section-eyebrow">Tendencias multianuales</p>
-        <div class="kpi-grid" id="kpiTemporal"></div>
-
-        <div class="charts-grid">
-          <div class="chart-card wide">
-            <h3>Casos nuevos por año — niñez vs. adultos</h3>
-            <div class="chart-wrap echart" id="chartTrendCompare"></div>
-          </div>
-          <div class="chart-card">
-            <h3>Subsector de salud por año — niñez</h3>
-            <div class="chart-wrap echart" id="chartSubsectorNinezTemporal"></div>
-          </div>
-          <div class="chart-card">
-            <h3>Subsector de salud por año — adultos</h3>
-            <div class="chart-wrap echart" id="chartSubsectorAdultosTemporal"></div>
-          </div>
-        </div>
-
-        <div class="insights-card">
-          <h3><span class="insights-icon">💡</span>Hallazgos clave</h3>
-          <ul id="insightsTemporal"></ul>
-        </div>
-      </section>
-
       <!-- ===================== 6. MORTALIDAD ===================== -->
       <section id="mod-mortalidad" class="module">
         <p class="section-eyebrow">Fallecidos y letalidad</p>
@@ -264,9 +321,40 @@
             <p class="chart-note">Niñez y adolescencia vs. adultos, según filtros aplicados.</p>
             <div class="chart-wrap echart" id="chartTrendMortalidad"></div>
           </div>
-          <div class="chart-card">
-            <h3>Fallecidos por departamento</h3>
-            <div class="chart-wrap echart" id="chartRankMortalidad"></div>
+          <div class="chart-card wide">
+            <div class="map-card-head">
+              <h3>Niñez y adolescencia — fallecidos por departamento y año</h3>
+              <div class="chip-toggle" id="deathDeptNinezViewToggle">
+                <button type="button" class="chip active" data-view="chart">Gráfico</button>
+                <button type="button" class="chip" data-view="table">Tabla</button>
+              </div>
+            </div>
+            <p class="chart-note">Datos completos de la fuente 2016–2025, independiente de los filtros de período y departamento.</p>
+            <div class="chart-wrap echart" id="chartDeathDeptNinez"></div>
+            <div class="table-scroll" id="deathTableWrapNinez" hidden></div>
+          </div>
+          <div class="chart-card wide">
+            <div class="map-card-head">
+              <h3>Adultos — fallecidos por departamento y año</h3>
+              <div class="chip-toggle" id="deathDeptAdultosViewToggle">
+                <button type="button" class="chip active" data-view="chart">Gráfico</button>
+                <button type="button" class="chip" data-view="table">Tabla</button>
+              </div>
+            </div>
+            <p class="chart-note">Datos completos de la fuente 2016–2025, independiente de los filtros de período y departamento.</p>
+            <div class="chart-wrap echart" id="chartDeathDeptAdultos"></div>
+            <div class="table-scroll" id="deathTableWrapAdultos" hidden></div>
+          </div>
+          <div class="chart-card wide">
+            <div class="map-card-head">
+              <h3>Fallecidos por sitio primario y sexo</h3>
+              <div class="chip-toggle" id="mortSiteToggle">
+                <button type="button" class="chip active" data-group="NINEZ">Niñez y adolescencia</button>
+                <button type="button" class="chip" data-group="ADULTOS">Adultos</button>
+              </div>
+            </div>
+            <p class="chart-note">Total acumulado 2016–2025 por sitio primario / diagnóstico y sexo; no desagregado por año ni departamento en la fuente.</p>
+            <div class="chart-wrap echart tall" id="chartSiteMortalidad"></div>
           </div>
         </div>
 
